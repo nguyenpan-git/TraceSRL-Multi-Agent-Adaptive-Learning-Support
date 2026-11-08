@@ -1,16 +1,16 @@
-# TraceSRL Multi-Agent Adaptive Learning Support
+﻿# TraceSRL Multi-Agent Adaptive Learning Support
 
-Hệ thống hỗ trợ học tập có AI gồm giao diện làm bài, chat với gia sư AI, đánh giá câu trả lời và ghi nhận các sự kiện trong quá trình học. Hệ thống dùng ba agent: **Tutor** trả lời câu hỏi, **Evaluator** nhận xét câu trả lời, và **Facilitator** chủ động hỗ trợ dựa trên ngữ cảnh hoạt động.
+An AI-assisted learning system with an interactive workspace, an AI tutor, answer evaluation, and learning activity tracking. It uses three agents: **Tutor** answers questions, **Evaluator** provides feedback on submitted answers, and **Facilitator** offers proactive support based on activity context.
 
-## Chức năng
+## Features
 
-- Nhập bài tập và câu trả lời trong workspace; lưu và tiếp tục các phiên học trước.
-- Trò chuyện với AI Tutor và yêu cầu AI đánh giá câu trả lời.
-- Ghi nhận các sự kiện như bắt đầu/kết thúc phiên, gửi tin nhắn, chỉnh sửa câu trả lời, sao chép/dán và chuyển tab.
-- Hiển thị cảnh báo chẩn đoán và dòng thời gian hoạt động trong Control Panel.
-- Lưu sự kiện và writing snapshots thành JSONL trong `backend-node/data/`.
+- Enter a learning task and answer in the workspace; save and resume previous sessions.
+- Chat with the AI Tutor and request feedback on an answer.
+- Record events such as session start and end, messages, answer edits, copy and paste actions, and tab switches.
+- View diagnostic alerts and an activity timeline in the Control Panel.
+- Store interaction events and writing snapshots as JSON Lines files under `backend-node/data/`.
 
-## Kiến trúc
+## Architecture
 
 ```text
 React frontend (localhost:3000)
@@ -25,20 +25,20 @@ FastAPI + LangGraph (localhost:8000)
         └── Facilitator agent
 ```
 
-FastAPI dùng PostgreSQL để lưu checkpoint của LangGraph. Các agent gọi mô hình qua Groq. Node.js lưu interaction events và writing snapshots dưới dạng JSON Lines.
+FastAPI uses PostgreSQL to store LangGraph checkpoints. The agents call models through Groq. The Node.js backend stores interaction events and writing snapshots as JSON Lines files.
 
-## Yêu cầu
+## Requirements
 
-- Node.js và npm
-- Python 3.10 trở lên
-- PostgreSQL có thể truy cập từ máy chạy backend Python
-- Groq API key
+- Node.js and npm
+- Python 3.10 or later
+- PostgreSQL accessible to the Python backend
+- A Groq API key
 
-## Cài đặt
+## Installation
 
-### 1. Cấu hình backend Python
+### 1. Set up the Python backend
 
-Mở PowerShell ở thư mục gốc của repository:
+From the repository root, open PowerShell and run:
 
 ```powershell
 cd backend-python
@@ -47,71 +47,71 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Tạo file `backend-python/.env` với thông tin kết nối của bạn:
+Create `backend-python/.env` with your credentials:
 
 ```env
 GROQ_API_KEY=your_groq_api_key
 DATABASE_URL=postgresql://username:password@localhost:5432/database_name
 ```
 
-Không commit file `.env` lên GitHub. Thay các giá trị mẫu bằng thông tin thật của môi trường bạn.
+Replace the example values with your own. Do not commit `.env` to GitHub.
 
-### 2. Cài đặt Node.js backend
+### 2. Set up the Node.js backend
 
-Trong một cửa sổ PowerShell khác, từ thư mục gốc:
+In a separate PowerShell window, from the repository root:
 
 ```powershell
 cd backend-node
 npm install
 ```
 
-### 3. Cài đặt frontend
+### 3. Set up the frontend
 
-Trong cửa sổ PowerShell thứ ba, từ thư mục gốc:
+In a third PowerShell window, from the repository root:
 
 ```powershell
 cd frontend
 npm install
 ```
 
-## Chạy ứng dụng
+## Run the application
 
-Khởi chạy mỗi thành phần trong một cửa sổ PowerShell riêng. Chạy Python trước để AI backend sẵn sàng nhận yêu cầu:
+Run each component in its own PowerShell window. Start the Python backend first so it is ready to receive AI requests.
 
 ```powershell
-# Cửa sổ 1 — từ thư mục repository
+# Window 1 — from the repository root
 cd backend-python
 .venv\Scripts\Activate.ps1
 python main.py
 ```
 
 ```powershell
-# Cửa sổ 2 — từ thư mục repository
+# Window 2 — from the repository root
 cd backend-node
 npm run dev
 ```
 
 ```powershell
-# Cửa sổ 3 — từ thư mục repository
+# Window 3 — from the repository root
 cd frontend
 npm start
 ```
 
-Mở [http://localhost:3000](http://localhost:3000) trong trình duyệt. Node.js backend chạy tại `http://localhost:3001`; FastAPI chạy tại `http://localhost:8000`.
+Open [http://localhost:3000](http://localhost:3000) in your browser. The Node.js backend runs at `http://localhost:3001`, and the FastAPI backend runs at `http://localhost:8000`.
 
-## Cấu trúc thư mục
+## Project structure
 
 ```text
 .
-├── backend-node/       # Express, Socket.IO, event logging và writing snapshots
-├── backend-python/     # FastAPI, LangGraph và các AI agents
-│   ├── agents/         # Tutor, Evaluator, Facilitator
-│   └── core/           # State và graph điều phối agent
-└── frontend/           # Giao diện React
+├── backend-node/       # Express, Socket.IO, event logging, and writing snapshots
+├── backend-python/     # FastAPI, LangGraph, and AI agents
+│   ├── agents/         # Tutor, Evaluator, and Facilitator
+│   └── core/           # Agent state and graph orchestration
+└── frontend/           # React user interface
 ```
 
-## Lưu ý
+## Notes
 
-- Cài dependencies riêng trong `backend-node` và `frontend`; không đưa `node_modules`, `.venv` hoặc `__pycache__` lên Git.
-- `backend-node/data/` được tạo khi ứng dụng ghi sự kiện hoặc writing snapshots. Sao lưu thư mục này nếu cần giữ dữ liệu cục bộ.
-- Cấu hình hiện tại dùng các địa chỉ `localhost` và cổng cố định trong mã nguồn; cần cập nhật cấu hình nếu chạy các thành phần trên máy hoặc môi trường khác nhau.
+- Install dependencies separately in `backend-node` and `frontend`. Do not commit `node_modules`, `.venv`, or `__pycache__` directories.
+- `backend-node/data/` is created when the application records events or writing snapshots. Back it up if you need to preserve local data.
+- The current configuration uses fixed `localhost` addresses and ports in the source code. Update the configuration if running the components on different machines or environments.
